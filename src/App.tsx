@@ -33,6 +33,7 @@ export default function App() {
   const [duration, setDuration] = useState(8)
   const [laneOrder, setLaneOrder] = useState<Person[]>([])
   const [progress, setProgress] = useState(0)
+  const [racePaces, setRacePaces] = useState<Record<string, number>>({})
   const timer = useRef<number | undefined>(undefined)
   const raceSoundTimer = useRef<number | undefined>(undefined)
   const raceAudio = useRef<AudioContext | null>(null)
@@ -41,6 +42,14 @@ export default function App() {
   const available = useMemo(() => excludeWinner && results[0] ? people.filter(p => !(results[0].winners?.some(w => w.id === p.id) ?? results[0].id === p.id)) : people, [people, excludeWinner, results])
   const selectedMode = modes.find(m => m.id === mode)!
   const effectiveWinnerCount = Math.min(Math.max(1, winnerCount), available.length)
+  const rankById = useMemo(() => {
+    const ranked = [...laneOrder].sort((a, b) => {
+      const aProgress = Math.min(progress / (racePaces[a.id] ?? 1), 1)
+      const bProgress = Math.min(progress / (racePaces[b.id] ?? 1), 1)
+      return bProgress - aProgress
+    })
+    return new Map(ranked.map((person, index) => [person.id, index + 1]))
+  }, [laneOrder, progress, racePaces])
   useEffect(() => { localStorage.setItem('rp-people', JSON.stringify(people)) }, [people])
   useEffect(() => { localStorage.setItem('rp-mode', JSON.stringify(mode)) }, [mode])
   useEffect(() => { localStorage.setItem('rp-winner-count', JSON.stringify(winnerCount)) }, [winnerCount])
@@ -60,22 +69,48 @@ export default function App() {
       const ctx = new AudioContext()
       raceAudio.current = ctx
       void ctx.resume()
-      let beat = 0
-      const pulse = () => {
-        if (ctx.state !== 'running') return
+      let step = 0
+      const melody = [659, 784, 988, 784, 587, 659, 784, 1047, 659, 784, 988, 1175, 784, 659, 587, 784]
+      const noiseBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .18), ctx.sampleRate)
+      const noiseData = noiseBuffer.getChannelData(0)
+      for (let i = 0; i < noiseData.length; i++) noiseData[i] = Math.random() * 2 - 1
+      const tone = (frequency: number, duration: number, volume: number, type: OscillatorType = 'square', endFrequency?: number) => {
+        const now = ctx.currentTime
         const osc = ctx.createOscillator()
         const gain = ctx.createGain()
-        osc.type = 'sine'
-        osc.frequency.setValueAtTime(beat++ % 2 ? 520 : 390, ctx.currentTime)
-        osc.frequency.exponentialRampToValueAtTime(230, ctx.currentTime + .13)
-        gain.gain.setValueAtTime(.0001, ctx.currentTime)
-        gain.gain.exponentialRampToValueAtTime(.045, ctx.currentTime + .018)
-        gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + .15)
+        osc.type = type
+        osc.frequency.setValueAtTime(frequency, now)
+        if (endFrequency) osc.frequency.exponentialRampToValueAtTime(endFrequency, now + duration)
+        gain.gain.setValueAtTime(.0001, now)
+        gain.gain.exponentialRampToValueAtTime(volume, now + .012)
+        gain.gain.exponentialRampToValueAtTime(.0001, now + duration)
         osc.connect(gain); gain.connect(ctx.destination)
-        osc.start(); osc.stop(ctx.currentTime + .16)
+        osc.start(now); osc.stop(now + duration + .02)
+      }
+      const noiseHit = (volume: number, duration: number, cutoff: number) => {
+        const now = ctx.currentTime
+        const source = ctx.createBufferSource()
+        const filter = ctx.createBiquadFilter()
+        const gain = ctx.createGain()
+        source.buffer = noiseBuffer
+        filter.type = 'highpass'; filter.frequency.value = cutoff
+        gain.gain.setValueAtTime(volume, now)
+        gain.gain.exponentialRampToValueAtTime(.0001, now + duration)
+        source.connect(filter); filter.connect(gain); gain.connect(ctx.destination)
+        source.start(now); source.stop(now + duration)
+      }
+      const pulse = () => {
+        if (ctx.state !== 'running') return
+        const current = step % 16
+        if (current === 0 || current === 8) tone(125, .16, .16, 'sine', 42)
+        if (current === 4 || current === 12) noiseHit(.075, .11, 1100)
+        if (current % 2 === 0) noiseHit(.018, .035, 7000)
+        if (current % 2 === 0) tone(melody[current], .16, .027, 'square')
+        if (current === 0 || current === 8) tone(current === 0 ? 110 : 146.8, .3, .045, 'triangle')
+        step++
       }
       pulse()
-      raceSoundTimer.current = window.setInterval(pulse, 430)
+      raceSoundTimer.current = window.setInterval(pulse, 215)
     } catch { /* Sound is optional and may be blocked by the browser. */ }
   }
   useEffect(() => () => stopRaceSound(), [])
@@ -83,7 +118,10 @@ export default function App() {
     if (available.length < 1 || running) return
     const selected = chooseWinners(available, effectiveWinnerCount)
     const result: Result = { ...selected[0], mode, date: Date.now(), winners: selected }
+    const visualOrder = [...selected, ...shuffled(available.filter(person => !selected.some(w => w.id === person.id)))]
+    const paceMap = Object.fromEntries(visualOrder.map((person, index) => [person.id, .72 + (index / Math.max(visualOrder.length - 1, 1)) * .52]))
     setWinners(selected)
+    setRacePaces(paceMap)
     setLaneOrder(shuffled(available))
     setProgress(0)
     setRunning(true)
@@ -109,7 +147,7 @@ export default function App() {
       window.setTimeout(() => void ctx.close(), 900)
     } catch { /* Audio is optional. */ }
   }
-  const reset = () => { if (timer.current) window.clearInterval(timer.current); stopRaceSound(); setRunning(false); setProgress(0); setWinners([]); setPresentation(false) }
+  const reset = () => { if (timer.current) window.clearInterval(timer.current); stopRaceSound(); setRunning(false); setProgress(0); setWinners([]); setRacePaces({}); setPresentation(false) }
   const updateDraft = (value: string) => setDraft(value)
   const savePeople = () => {
     const names = draft.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean)
@@ -163,7 +201,7 @@ export default function App() {
               <div className="track-sky"><span className="sun-glow"/><span className="cloud cloud-one"/><span className="cloud cloud-two"/></div>
               <div className="finish-line"><span>FINISH</span></div>
               {laneOrder.length ? laneOrder.slice(0, 10).map((person, i) => <div className="race-lane" key={person.id}>
-                <span className="lane-name">{person.name}</span><div className="lane-line"/><span className={`racer ${winners.some(w => w.id === person.id) && progress >= 1 ? 'winner-racer' : ''}`} style={{ left: `calc(21% + ${running ? progress * 68 : 0}%)`, transition: running ? 'left 90ms linear' : 'none' }}>{characters[mode][i % characters[mode].length]}</span>
+                <span className="lane-name"><span>{person.name}</span>{running && <small>#{rankById.get(person.id)}</small>}</span><div className="lane-line"/><span className={`racer ${winners.some(w => w.id === person.id) && progress >= 1 ? 'winner-racer' : ''}`} style={{ left: `calc(18% + ${Math.min(progress / (racePaces[person.id] ?? 1), 1) * 72}% )`, transition: 'left 90ms linear' }}>{characters[mode][i % characters[mode].length]}</span>
               </div>) : <div className="empty-track"><span className="empty-characters">{selectedMode.emoji} 🏁</span><b>Your race starts here</b><small>Add your crew, then hit the button.</small></div>}
               <div className="track-ground"/>
             </div>
@@ -192,6 +230,6 @@ export default function App() {
 
     {showHistory && <div className="drawer-backdrop" onClick={() => setShowHistory(false)}><aside className="history-drawer" onClick={e => e.stopPropagation()}><div className="drawer-head"><div><span className="step-label">PAST RACES</span><h2>Hall of fame</h2></div><button className="mini-icon" onClick={() => setShowHistory(false)}><X size={18}/></button></div>{results.length ? historyItems : <div className="history-empty"><Trophy size={30}/><b>No winners yet</b><small>Your first champion is waiting.</small></div>}<button className="clear-history" onClick={() => setResults([])}>Clear history</button></aside></div>}
 
-    {presentation && <div className="presentation"><div className="presentation-top"><span className="brand"><span className="brand-mark">r<span>✳</span></span> race<span className="brand-light">picker</span></span><span className="presentation-label">{running ? 'THE RACE IS ON' : progress >= 1 ? 'WE HAVE A WINNER' : 'PRESENTATION MODE'}</span><button className="icon-button" onClick={() => setPresentation(false)}><X size={20}/> Exit</button></div><div className="presentation-content">{progress >= 1 && winners.length ? <div className="winner-reveal"><div className="confetti">✦　✳　✧　✦　✳</div><span className="winner-crown">🏆</span><span className="step-label">{winners.length === 1 ? 'THE NEXT TEAM CHAMPION' : `${winners.length} TEAM CHAMPIONS`}</span><h1>{winners.length === 1 ? winners[0].name : 'We have our winners!'}<span>{winners.length === 1 ? '!' : ''}</span></h1><div className="winner-list">{winners.map((person, i) => <div className="winner-list-item" key={person.id}><span className="winner-rank">{['🥇','🥈','🥉'][i] || `${i + 1}.`}</span><b>{person.name}</b></div>)}</div><p>{winners.length === 1 ? "You're hosting the next team activity." : 'You’re all hosting the next team activity.'}</p><div className="winner-actions"><button className="start-button" onClick={copyWinner}><Copy size={17}/> Copy winners</button><button className="start-button secondary-start" onClick={reset}><RotateCcw size={17}/> Race again</button><button className="text-button" onClick={() => setPresentation(false)}>Back to setup</button></div></div> : <div className="presentation-race"><span className="step-label">{selectedMode.emoji} {selectedMode.name.toUpperCase()}</span><h1>{running ? 'And they’re off!' : 'Ready, set, go!'}</h1><p>{running ? 'The team is watching…' : 'Start the race when everyone is ready.'}</p><div className="big-track">{laneOrder.map((p,i) => <div className="big-lane" key={p.id}><span>{p.name}</span><div className="big-lane-line"/><span className="big-racer" style={{ left: `calc(24% + ${running ? progress * 65 : 0}%)` }}>{characters[mode][i % characters[mode].length]}</span></div>)}</div>{!running && <button className="start-button" onClick={start}>Start the race <Dices size={18}/></button>}</div>}</div></div>}
+    {presentation && <div className="presentation"><div className="presentation-top"><span className="brand"><span className="brand-mark">r<span>✳</span></span> race<span className="brand-light">picker</span></span><span className="presentation-label">{running ? 'THE RACE IS ON' : progress >= 1 ? 'WE HAVE A WINNER' : 'PRESENTATION MODE'}</span><button className="icon-button" onClick={() => setPresentation(false)}><X size={20}/> Exit</button></div><div className="presentation-content">{progress >= 1 && winners.length ? <div className="winner-reveal"><div className="confetti">✦　✳　✧　✦　✳</div><span className="winner-crown">🏆</span><span className="step-label">{winners.length === 1 ? 'THE NEXT TEAM CHAMPION' : `${winners.length} TEAM CHAMPIONS`}</span><h1>{winners.length === 1 ? winners[0].name : 'We have our winners!'}<span>{winners.length === 1 ? '!' : ''}</span></h1><div className="winner-list">{winners.map((person, i) => <div className="winner-list-item" key={person.id}><span className="winner-rank">{['🥇','🥈','🥉'][i] || `${i + 1}.`}</span><b>{person.name}</b></div>)}</div><p>{winners.length === 1 ? "You're hosting the next team activity." : 'You’re all hosting the next team activity.'}</p><div className="winner-actions"><button className="start-button" onClick={copyWinner}><Copy size={17}/> Copy winners</button><button className="start-button secondary-start" onClick={reset}><RotateCcw size={17}/> Race again</button><button className="text-button" onClick={() => setPresentation(false)}>Back to setup</button></div></div> : <div className="presentation-race"><span className="step-label">{selectedMode.emoji} {selectedMode.name.toUpperCase()}</span><h1>{running ? 'And they’re off!' : 'Ready, set, go!'}</h1><p>{running ? 'The team is watching…' : 'Start the race when everyone is ready.'}</p><div className="big-track"><div className="big-finish-line"><span>FINISH</span></div>{laneOrder.map((p,i) => <div className="big-lane" key={p.id}><span className="big-lane-name"><span>{p.name}</span>{running && <small>#{rankById.get(p.id)}</small>}</span><div className="big-lane-line"/><span className="big-racer" style={{ left: `calc(22% + ${Math.min(progress / (racePaces[p.id] ?? 1), 1) * 69}% )` }}>{characters[mode][i % characters[mode].length]}</span></div>)}</div>{!running && <button className="start-button" onClick={start}>Start the race <Dices size={18}/></button>}</div>}</div></div>}
   </div>
 }
