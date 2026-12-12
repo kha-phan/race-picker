@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDownUp, Check, ChevronDown, CircleHelp, Copy, Crown, Dices, Expand, History, Moon, Music2, Plus, RotateCcw, Settings2, Shuffle, Sun, Trophy, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowDownUp, Check, Copy, Crown, Dices, Expand, History, Moon, Plus, RotateCcw, Settings2, Shuffle, Sun, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { chooseWinner, shuffled } from './lib/random'
 
 type Mode = 'duck' | 'horse' | 'ski'
