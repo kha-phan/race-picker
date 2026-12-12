@@ -13,7 +13,7 @@ const modes: { id: Mode; name: string; emoji: string; detail: string; color: str
   { id: 'horse', name: 'Horse race', emoji: '🐎', detail: 'A gallop to the finish line', color: '#f2b77f' },
   { id: 'ski', name: 'Ski race', emoji: '⛷️', detail: 'Fast lanes, fresh powder', color: '#a9d8ed' },
 ]
-const characters: Record<Mode, string[]> = { duck: ['🦆','🐥','🐤','🪿','🐧','🐸','🐢','🦩'], horse: ['🐎','🐴','🦄','🫏','🦌','🐪','🦓','🐮'], ski: ['⛷️','🏂','🐧','🐻‍❄️','🦊','🐰','🦝','🐼'] }
+const characters: Record<Mode, string[]> = { duck: ['🦆','🐥','🐤','🪿','🐧','🐸','🐢','🦩'], horse: ['🐎','🐴','🦄','🫏','🦌','🐪','🦓','🐮'], ski: ['⛷️','🏂','⛷️','🏂','⛷️','🏂','⛷️','🏂'] }
 
 export default function App() {
   const [people, setPeople] = useState<Person[]>(() => read('rp-people', starter.map(name => ({ id: makeId(), name }))))
@@ -31,7 +31,7 @@ export default function App() {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [duration, setDuration] = useState(8)
-  const [laneOrder, setLaneOrder] = useState<Person[]>([])
+  const [laneOrder, setLaneOrder] = useState<Person[]>(() => people)
   const [progress, setProgress] = useState(0)
   const [racePaces, setRacePaces] = useState<Record<string, number>>({})
   const timer = useRef<number | undefined>(undefined)
@@ -149,14 +149,28 @@ export default function App() {
   }
   const reset = () => { if (timer.current) window.clearInterval(timer.current); stopRaceSound(); setRunning(false); setProgress(0); setWinners([]); setRacePaces({}); setPresentation(false) }
   const updateDraft = (value: string) => setDraft(value)
+  const applyPeople = (nextPeople: Person[]) => {
+    if (timer.current) window.clearInterval(timer.current)
+    timer.current = undefined
+    stopRaceSound()
+    setRunning(false)
+    setPeople(nextPeople)
+    setLaneOrder(nextPeople)
+    setProgress(0)
+    setWinners([])
+    setRacePaces({})
+    setPresentation(false)
+  }
   const savePeople = () => {
     const names = draft.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean)
     const unique = [...new Map(names.map(n => [n.toLocaleLowerCase(), n])).values()]
-    if (unique.length) setPeople(unique.slice(0, 50).map(name => ({ id: makeId(), name })))
+    applyPeople(unique.slice(0, 50).map(name => ({ id: makeId(), name })))
+    setDraft('')
     setEditing(false)
   }
-  const addPerson = () => { const name = prompt('Participant name')?.trim(); if (name && !people.some(p => p.name.toLowerCase() === name.toLowerCase()) && people.length < 50) setPeople(p => [...p, { id: makeId(), name }]) }
-  const removePerson = (id: string) => setPeople(p => p.filter(x => x.id !== id))
+  const addPerson = () => { const name = prompt('Participant name')?.trim(); if (name && !people.some(p => p.name.toLowerCase() === name.toLowerCase()) && people.length < 50) applyPeople([...people, { id: makeId(), name }]) }
+  const removePerson = (id: string) => applyPeople(people.filter(x => x.id !== id))
+  const shufflePeople = () => applyPeople(shuffled(people))
   const copyWinner = async () => { if (winners.length) await navigator.clipboard?.writeText(winners.map((p, i) => `${i + 1}. ${p.name}`).join(' · ')) }
   const exportTeam = () => { const blob = new Blob([people.map(p => p.name).join('\n')], { type: 'text/plain' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'my-team.txt'; a.click(); URL.revokeObjectURL(url) }
   const historyItems = results.map((r, i) => {
@@ -220,7 +234,7 @@ export default function App() {
           {editing ? <div className="editor"><textarea value={draft || people.map(p => p.name).join('\n')} onChange={e => updateDraft(e.target.value)} onFocus={() => { if (!draft) setDraft(people.map(p => p.name).join('\n')) }} placeholder="One name per line"/> <div className="editor-actions"><button className="text-button" onClick={() => { setDraft(''); setEditing(false) }}>Cancel</button><button className="small-primary" onClick={savePeople}>Save list</button></div><small>One name per line. Up to 50 participants.</small></div> : <>
             <div className="people-list">{people.map((p, i) => <div className="person-row" key={p.id}><span className={`avatar avatar-${i % 6}`}>{['✳','●','◆','▲','✦','◉'][i % 6]}</span><span className="person-name">{p.name}</span><button className="remove-person" onClick={() => removePerson(p.id)} aria-label={`Remove ${p.name}`}><X size={14}/></button></div>)}</div>
             <div className="people-actions"><button className="add-button" onClick={addPerson} disabled={people.length >= 50}><Plus size={16}/> Add person</button><button className="text-button" onClick={exportTeam}><ArrowDownUp size={14}/> Export</button></div>
-            <button className="shuffle-button" onClick={() => setPeople(p => shuffled(p))}><Shuffle size={14}/> Shuffle lineup</button>
+            <button className="shuffle-button" onClick={shufflePeople}><Shuffle size={14}/> Shuffle lineup</button>
           </>}
           <div className="fairness-note"><span className="fairness-icon">✳</span><span><b>Fair is fair.</b><small>Everyone gets an equal shot. Winners are randomly selected without repeats before the race begins.</small></span></div>
         </aside>
