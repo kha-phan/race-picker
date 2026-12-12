@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDownUp, Check, Copy, Crown, Dices, Expand, History, Moon, Plus, RotateCcw, Settings2, Shuffle, Sun, Trophy, Volume2, VolumeX, X } from 'lucide-react'
-import { shuffled } from './lib/random'
+import { chooseWinners, shuffled } from './lib/random'
 
 type Mode = 'duck' | 'horse' | 'ski'
 type Person = { id: string; name: string }
@@ -46,7 +46,7 @@ export default function App() {
 
   const start = () => {
     if (available.length < 1 || running) return
-    const selected = shuffled(available).slice(0, effectiveWinnerCount)
+    const selected = chooseWinners(available, effectiveWinnerCount)
     const result: Result = { ...selected[0], mode, date: Date.now(), winners: selected }
     setWinners(selected)
     setLaneOrder(shuffled(available))
