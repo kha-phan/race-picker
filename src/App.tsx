@@ -216,7 +216,6 @@ export default function App() {
       <div className="top-actions">
         <button className="icon-button subtle" onClick={() => setShowHistory(v => !v)} aria-label="Race history"><History size={18}/><span className="desktop-only">History</span>{results.length > 0 && <i className="count-dot"/>}</button>
         <button className="icon-button subtle" onClick={() => setTheme(t => t === 'light' ? 'dark' : 'light')} aria-label="Toggle theme">{theme === 'light' ? <Moon size={18}/> : <Sun size={18}/>}</button>
-        <a className="github-link" href="https://github.com/kha-phan/race-picker" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
       </div>
     </header>
 
