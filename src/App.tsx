@@ -82,7 +82,7 @@ export default function App() {
   }
   const addPerson = () => { const name = prompt('Participant name')?.trim(); if (name && !people.some(p => p.name.toLowerCase() === name.toLowerCase()) && people.length < 50) setPeople(p => [...p, { id: makeId(), name }]) }
   const removePerson = (id: string) => setPeople(p => p.filter(x => x.id !== id))
-  const copyWinner = async () => { if (winners.length) await navigator.clipboard?.writeText(winners.map((p, i) => `${i + 1}. ${p.name}`).join('\\n')) }
+  const copyWinner = async () => { if (winners.length) await navigator.clipboard?.writeText(winners.map((p, i) => `${i + 1}. ${p.name}`).join('\n')) }
   const exportTeam = () => { const blob = new Blob([people.map(p => p.name).join('\n')], { type: 'text/plain' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'my-team.txt'; a.click(); URL.revokeObjectURL(url) }
 
   return <div className="app-shell" data-theme={theme}>
