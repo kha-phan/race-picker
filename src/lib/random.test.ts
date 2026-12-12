@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { chooseWinner, secureIndex, shuffled } from './random'
+import { chooseWinner, chooseWinners, secureIndex, shuffled } from './random'
 
 describe('secureIndex', () => {
   afterEach(() => vi.restoreAllMocks())
@@ -46,5 +46,26 @@ describe('shuffled', () => {
   it('returns an independent array', () => {
     const source = ['A']
     expect(shuffled(source)).not.toBe(source)
+  })
+})
+
+describe('chooseWinners', () => {
+  it('returns the requested number of distinct participants', () => {
+    const team = ['Alex', 'Kha', 'Sam', 'Emma', 'David']
+    const winners = chooseWinners(team, 3)
+    expect(winners).toHaveLength(3)
+    expect(new Set(winners).size).toBe(3)
+    winners.forEach(person => expect(team).toContain(person))
+  })
+
+  it('allows selecting the whole team', () => {
+    const team = ['Alex', 'Kha', 'Sam']
+    expect(chooseWinners(team, 3).sort()).toEqual(team.sort())
+  })
+
+  it('rejects invalid winner counts', () => {
+    expect(() => chooseWinners(['Alex'], 0)).toThrow(RangeError)
+    expect(() => chooseWinners(['Alex'], 2)).toThrow(RangeError)
+    expect(() => chooseWinners(['Alex'], 1.5)).toThrow(RangeError)
   })
 })
