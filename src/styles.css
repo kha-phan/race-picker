@@ -15,3 +15,33 @@
 .winner-list-item:first-child{border-color:#c5d77b;background:color-mix(in srgb,var(--lime) 13%,var(--surface))}
 .winner-list-item:first-child .winner-rank{background:var(--lime)}
 .winner-reveal h1{margin-bottom:4px}
+
+/* High-contrast actions in both themes */
+.app-shell[data-theme="dark"] .start-button:not(.secondary-start),
+.app-shell[data-theme="dark"] .small-primary {
+  background: var(--lime);
+  color: #26382e;
+  box-shadow: 0 5px 15px rgba(0,0,0,.24);
+}
+.app-shell[data-theme="dark"] .start-button:not(.secondary-start):hover,
+.app-shell[data-theme="dark"] .small-primary:hover {
+  background: #e8f69a;
+  color: #26382e;
+  box-shadow: 0 8px 20px rgba(0,0,0,.3);
+}
+.app-shell[data-theme="dark"] .start-icon {
+  background: #26382e;
+  color: var(--lime);
+}
+.app-shell[data-theme="dark"] .secondary-start {
+  background: #303d34;
+  color: #edf2e9;
+  border-color: #526254;
+}
+.app-shell[data-theme="dark"] .secondary-start:hover {
+  background: #39483d;
+}
+.app-shell :is(button, a, input, textarea):focus-visible {
+  outline: 3px solid #a9c33d;
+  outline-offset: 3px;
+}
