@@ -113,7 +113,7 @@ export default function App() {
               <div className="track-sky"><span className="sun-glow"/><span className="cloud cloud-one"/><span className="cloud cloud-two"/></div>
               <div className="finish-line"><span>FINISH</span></div>
               {laneOrder.length ? laneOrder.slice(0, 10).map((person, i) => <div className="race-lane" key={person.id}>
-                <span className="lane-name">{person.name}</span><div className="lane-line"/><span className={`racer ${winner?.id === person.id && progress >= 1 ? 'winner-racer' : ''}`} style={{ left: `${running ? Math.max(2, progress * (winner?.id === person.id ? 91 : 82 + (i % 5) * 2)) : 2}%`, transition: running ? 'left 90ms linear' : 'none' }}>{characters[mode][i % characters[mode].length]}</span>
+                <span className="lane-name">{person.name}</span><div className="lane-line"/><span className={`racer ${winner?.id === person.id && progress >= 1 ? 'winner-racer' : ''}`} style={{ left: `${running ? Math.max(2, progress * (winner?.id === person.id ? 91 : 68 + (i % 5) * 3)) : 2}%`, transition: running ? 'left 90ms linear' : 'none' }}>{characters[mode][i % characters[mode].length]}</span>
               </div>) : <div className="empty-track"><span className="empty-characters">{selectedMode.emoji} 🏁</span><b>Your race starts here</b><small>Add your crew, then hit the button.</small></div>}
               <div className="track-ground"/>
             </div>
