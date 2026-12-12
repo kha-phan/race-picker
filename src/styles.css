@@ -184,3 +184,19 @@
   .lane-line::after, .big-lane-line::after { animation: none !important; }
   .is-running .racer { animation: none !important; }
 }
+
+
+/* Ranked race pacing and a clear finish gate */
+.lane-name,.big-lane-name{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+.lane-name>span:first-child,.big-lane-name>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lane-name small,.big-lane-name small{flex:none;font-size:8px;font-weight:900;color:#fff;background:#647d43;border-radius:999px;padding:2px 5px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.race-track .finish-line{right:4.2%;width:15px;opacity:1;border:2px solid rgba(255,255,255,.9);background:repeating-conic-gradient(#fff 0% 25%,#42533f 0% 50%) 50%/10px 10px;box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 18px rgba(255,255,255,.7)}
+.race-track .finish-line span{top:-18px;font-size:8px;color:#344a39;background:rgba(255,255,255,.88);padding:2px 5px;border-radius:4px;white-space:nowrap}
+.big-track{overflow:hidden}
+.big-finish-line{position:absolute;z-index:3;right:4.1%;top:15px;bottom:15px;width:19px;border-left:3px solid rgba(255,255,255,.9);border-right:3px solid rgba(255,255,255,.9);background:repeating-conic-gradient(#fff 0% 25%,#42533f 0% 50%) 50%/12px 12px;box-shadow:0 0 0 4px rgba(255,255,255,.2),0 0 18px rgba(255,255,255,.65);pointer-events:none}
+.big-finish-line span{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:1px;font-weight:900;color:#344a39;background:#fff;padding:3px 6px;border-radius:5px;white-space:nowrap}
+.big-lane-name{width:105px;flex:0 0 105px;padding:8px 8px;border-radius:999px;background:rgba(255,255,255,.9);color:#344a39;box-shadow:0 2px 7px rgba(42,65,42,.1);font-size:12px;font-weight:800;text-align:center}
+.big-lane-name small{font-size:9px}
+.big-racer{z-index:5}
+@media(max-width:480px){.big-lane-name{width:72px;flex-basis:72px;padding:7px 4px;font-size:9px}.lane-name small{font-size:7px;padding:2px 4px}.race-track .finish-line{right:3%}}
+@media(prefers-reduced-motion:reduce){.race-track .finish-line,.big-finish-line{box-shadow:none}}
