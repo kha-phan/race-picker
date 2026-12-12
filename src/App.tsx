@@ -35,7 +35,8 @@ export default function App() {
   const [progress, setProgress] = useState(0)
   const timer = useRef<number | undefined>(undefined)
   const available = useMemo(() => excludeWinner && results[0] ? people.filter(p => p.name !== results[0].name) : people, [people, excludeWinner, results])
-  const selectedMode = modes.find(m => m.id === mode)!\n  const effectiveWinnerCount = Math.min(Math.max(1, winnerCount), available.length)
+  const selectedMode = modes.find(m => m.id === mode)!
+  const effectiveWinnerCount = Math.min(Math.max(1, winnerCount), available.length)
   useEffect(() => { localStorage.setItem('rp-people', JSON.stringify(people)) }, [people])
   useEffect(() => { localStorage.setItem('rp-mode', JSON.stringify(mode)) }, [mode])
   useEffect(() => { localStorage.setItem('rp-winner-count', JSON.stringify(winnerCount)) }, [winnerCount])
@@ -45,9 +46,9 @@ export default function App() {
 
   const start = () => {
     if (available.length < 1 || running) return
-    const chosen = chooseWinner(available)
-    const result: Result = { ...chosen, mode, date: Date.now() }
-    setWinner(result)
+    const selected = shuffled(available).slice(0, effectiveWinnerCount)
+    const result: Result = { ...selected[0], mode, date: Date.now(), winners: selected }
+    setWinners(selected)
     setLaneOrder(shuffled(available))
     setProgress(0)
     setRunning(true)
