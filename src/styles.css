@@ -5,3 +5,13 @@
 @media(max-width:800px){.main-content{padding-top:38px}.workspace{grid-template-columns:1fr}.people-panel{order:2}.people-list{max-height:220px}.game-panel,.people-panel{padding:20px}.mode-card{padding:9px 7px;gap:6px}.mode-emoji{width:33px;height:33px;font-size:19px}.mode-copy small{font-size:8px}.page-footer{gap:15px;font-size:8px}.tiny-note{display:none}}
 @media(max-width:480px){.topbar{height:64px;padding:0 17px}.main-content{padding:32px 13px 18px}.intro{margin-bottom:27px}.intro h1{letter-spacing:-2.5px}.intro-copy{font-size:12px}.workspace{gap:13px}.game-panel,.people-panel{padding:16px;border-radius:13px}.mode-grid{gap:6px}.mode-card{flex-direction:column;align-items:flex-start;padding:8px}.mode-emoji{width:34px;height:30px}.mode-copy b{font-size:10px}.mode-copy small{font-size:7px}.mode-check{top:5px;right:5px}.race-track{min-height:240px;padding-left:9px;padding-right:9px}.lane-name{width:65px;max-width:65px;font-size:8px}.race-controls{align-items:flex-start;flex-direction:column}.control-right,.control-right .start-button{width:100%}.control-left{width:100%;justify-content:space-between}.page-footer{flex-direction:column;align-items:flex-start}.desktop-only{display:none}.presentation{padding:17px 12px}.presentation-label{font-size:7px}.big-track{padding:15px 10px;margin:25px 0}.big-lane>span:first-child{width:70px;font-size:9px}.big-racer{font-size:25px}.winner-actions{flex-direction:column;width:100%}.winner-actions>*{width:100%;justify-content:center}.winner-crown{font-size:68px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+.setting-range-labels{display:flex;justify-content:space-between;grid-column:1/-1;font-size:9px;color:var(--muted);margin-top:-4px}
+.winner-list{display:grid;gap:8px;width:min(390px,90vw);margin:20px auto 12px;text-align:left}
+.winner-list-item{display:flex;align-items:center;gap:13px;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);animation:pop .35s both}
+.winner-list-item:nth-child(2){animation-delay:.08s}.winner-list-item:nth-child(3){animation-delay:.16s}.winner-list-item:nth-child(n+4){animation-delay:.2s}
+.winner-list-item b{font:700 14px 'Space Grotesk',sans-serif}
+.winner-rank{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:var(--surface-soft);font-size:16px;font-weight:800;color:var(--ink);flex:none}
+.winner-list-item:first-child{border-color:#c5d77b;background:color-mix(in srgb,var(--lime) 13%,var(--surface))}
+.winner-list-item:first-child .winner-rank{background:var(--lime)}
+.winner-reveal h1{margin-bottom:4px}
