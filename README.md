@@ -26,7 +26,7 @@ npm run preview
 
 ## Deployment
 
-The project is configured for GitHub Pages at `https://kha-phan.github.io/race-picker/`. Enable **Settings → Pages → GitHub Actions** if it is not already enabled.
+The project is configured for GitHub Pages at `https://kha-phan.github.io/race-picker/`. On the repository, open **Settings → Pages → Build and deployment → Source**, select **GitHub Actions**, and save. This is a one-time repository setting. Every push to `main` will then run tests, build the app, and deploy it automatically.
 
 ## Privacy
 
