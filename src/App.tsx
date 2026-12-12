@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDownUp, Check, Copy, Crown, Dices, Expand, History, Moon, Plus, RotateCcw, Settings2, Shuffle, Sun, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { chooseWinners, shuffled } from './lib/random'
 
-type Mode = 'duck' | 'horse' | 'ski'
+type Mode = 'duck' | 'horse' | 'ski' | 'christmas' | 'hero' | 'fantasy'
 type Person = { id: string; name: string }
 type Result = { id: string; name: string; mode: Mode; date: number; winners?: Person[] }
 const starter = ['Alex', 'Kha', 'David', 'Sarah', 'Michael', 'Emma']
@@ -12,8 +12,18 @@ const modes: { id: Mode; name: string; emoji: string; detail: string; color: str
   { id: 'duck', name: 'Duck race', emoji: '🦆', detail: 'Waddle your way to victory', color: '#d9ec69' },
   { id: 'horse', name: 'Horse race', emoji: '🐎', detail: 'A gallop to the finish line', color: '#f2b77f' },
   { id: 'ski', name: 'Ski race', emoji: '⛷️', detail: 'Fast lanes, fresh powder', color: '#a9d8ed' },
+  { id: 'christmas', name: 'Christmas race', emoji: '🎄', detail: 'A festive dash through the snow', color: '#d8eee0' },
+  { id: 'hero', name: 'Superhero race', emoji: '🦸', detail: 'Comic-book speed showdown', color: '#f5d16f' },
+  { id: 'fantasy', name: 'Fantasy race', emoji: '🐉', detail: 'A magical race to the finish', color: '#d8c9f2' },
 ]
-const characters: Record<Mode, string[]> = { duck: ['🦆','🐥','🐤','🪿','🐧','🐸','🐢','🦩'], horse: ['🐎','🐴','🦄','🫏','🦌','🐪','🦓','🐮'], ski: ['⛷️','🏂','⛷️','🏂','⛷️','🏂','⛷️','🏂'] }
+const characters: Record<Mode, string[]> = {
+  duck: ['🦆','🐥','🐤','🪿','🐧','🐸','🐢','🦩'],
+  horse: ['🐎','🐴','🦄','🫏','🦌','🐪','🦓','🐮'],
+  ski: ['⛷️','🏂','⛷️','🏂','⛷️','🏂','⛷️','🏂'],
+  christmas: ['🎅','🦌','🤶','🧝','🎁','⛄','🛷','🧑‍🎄'],
+  hero: ['🦸','🦹','🦸‍♀️','🦸‍♂️','🤖','⚡','🛡️','🦾'],
+  fantasy: ['🐉','🧙','🧚','🦄','🧝','🐲','🧞','🧜'],
+}
 type RacerTuning = { pace: number; phase: number; surgeAt: number; surge: number; wobble: number }
 const makeRaceTuning = (): RacerTuning => ({ pace: .88 + Math.random() * .25, phase: Math.random() * Math.PI * 2, surgeAt: .2 + Math.random() * .68, surge: .045 + Math.random() * .12, wobble: .025 + Math.random() * .035 })
 const racePosition = (progress: number, tuning: RacerTuning, finishRank: number, totalRacers: number) => {
@@ -31,7 +41,7 @@ const racePosition = (progress: number, tuning: RacerTuning, finishRank: number,
 
 export default function App() {
   const [people, setPeople] = useState<Person[]>(() => read('rp-people', starter.map(name => ({ id: makeId(), name }))))
-  const [mode, setMode] = useState<Mode>(() => read('rp-mode', 'duck'))
+  const [mode, setMode] = useState<Mode>(() => { const saved = read<Mode>('rp-mode', 'duck'); return modes.some(m => m.id === saved) ? saved : 'duck' })
   const [theme, setTheme] = useState<'light'|'dark'>(() => read('rp-theme', 'light'))
   const [results, setResults] = useState<Result[]>(() => read('rp-results', []))
   const [winners, setWinners] = useState<Person[]>([])
