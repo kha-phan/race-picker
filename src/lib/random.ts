@@ -20,3 +20,10 @@ export function shuffled<T>(items: readonly T[]): T[] {
   }
   return result
 }
+/** Select a ranked set of distinct winners, uniformly via Fisher-Yates shuffle. */
+export function chooseWinners<T>(items: readonly T[], count: number): T[] {
+  if (!Number.isSafeInteger(count) || count < 1 || count > items.length) {
+    throw new RangeError('count must be between 1 and the number of participants')
+  }
+  return shuffled(items).slice(0, count)
+}
