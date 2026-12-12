@@ -205,3 +205,50 @@
 .racer-rank{position:absolute;left:50%;top:-15px;transform:translateX(-50%);padding:2px 5px;border-radius:999px;background:#334b36;color:#fff;font:900 8px/1 'DM Sans',sans-serif;letter-spacing:.1px;box-shadow:0 2px 5px rgba(0,0,0,.2);white-space:nowrap}
 .big-racer{overflow:visible}
 .big-racer .racer-rank{top:-17px;font-size:10px;padding:3px 6px}
+
+
+/* Distinct visual identities for the additional race worlds */
+.mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.race-track.christmas {
+  background-color: #d9eee4;
+  background-image: radial-gradient(circle at 12% 18%, rgba(255,255,255,.95) 0 2px, transparent 3px), radial-gradient(circle at 74% 24%, rgba(255,255,255,.85) 0 3px, transparent 4px), linear-gradient(155deg,#eaf7f0 0%,#c5e2d5 58%,#a9d1c0 100%);
+  background-size: 74px 58px, 103px 82px, auto;
+}
+.race-track.christmas .track-sky::before {
+  content: "🎄  ✨  ❄️  🎄";
+  position: absolute; inset: 10px 12px auto auto; font-size: 19px; letter-spacing: 8px; opacity: .8;
+}
+.race-track.christmas .track-ground { background: linear-gradient(90deg,#fff,#dcefe7,#fff); }
+.race-track.christmas .lane-line { background: rgba(53,119,91,.16); }
+.race-track.christmas .finish-line { filter: drop-shadow(0 0 5px #fff); }
+.race-track.hero {
+  background-color: #1e2850;
+  background-image: radial-gradient(circle at 18% 20%,rgba(255,220,94,.22),transparent 24%), linear-gradient(135deg,#18234d,#3b3674 55%,#b54b58);
+}
+.race-track.hero .track-sky::before {
+  content: "⚡  CITY OF CHAMPIONS  ⚡";
+  position: absolute; top: 13px; left: 50%; transform: translateX(-50%); color: #ffe27a;
+  font: 900 10px 'Space Grotesk',sans-serif; letter-spacing: 3px; white-space: nowrap;
+}
+.race-track.hero .lane-name { background: #fff1bd; color: #252b4d; }
+.race-track.hero .lane-line { background: rgba(255,255,255,.2); }
+.race-track.hero .track-ground { background: linear-gradient(90deg,#27315d,#6a365d,#27315d); }
+.race-track.hero .finish-line span { color: #fff1bd; }
+.race-track.fantasy {
+  background-color: #30234e;
+  background-image: radial-gradient(ellipse at 80% 8%,rgba(223,188,255,.38),transparent 35%), radial-gradient(circle at 18% 72%,rgba(120,222,208,.2),transparent 26%), linear-gradient(145deg,#282044,#554078 58%,#294b58);
+}
+.race-track.fantasy .track-sky::before {
+  content: "✦  ✧  ✨  ✧  ✦";
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  color: #f1d8ff; font-size: 17px; letter-spacing: 9px; white-space: nowrap;
+}
+.race-track.fantasy .lane-name { background: #f0e4ff; color: #3b2d56; }
+.race-track.fantasy .lane-line { background: rgba(232,210,255,.22); }
+.race-track.fantasy .track-ground { background: linear-gradient(90deg,#4c3a70,#6b567d,#365c68); }
+.race-track.hero .racer, .race-track.fantasy .racer { filter: drop-shadow(0 2px 5px rgba(0,0,0,.35)); }
+.race-track.hero .track-footer, .race-track.fantasy .track-footer { background: #252a48; color: #f4eaff; }
+.race-track.hero .status-dot, .race-track.fantasy .status-dot { background: #f8d76b; }
+@media (max-width: 480px) {
+  .mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
