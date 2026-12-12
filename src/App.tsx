@@ -16,14 +16,17 @@ const modes: { id: Mode; name: string; emoji: string; detail: string; color: str
 const characters: Record<Mode, string[]> = { duck: ['🦆','🐥','🐤','🪿','🐧','🐸','🐢','🦩'], horse: ['🐎','🐴','🦄','🫏','🦌','🐪','🦓','🐮'], ski: ['⛷️','🏂','⛷️','🏂','⛷️','🏂','⛷️','🏂'] }
 type RacerTuning = { pace: number; phase: number; surgeAt: number; surge: number; wobble: number }
 const makeRaceTuning = (): RacerTuning => ({ pace: .88 + Math.random() * .25, phase: Math.random() * Math.PI * 2, surgeAt: .2 + Math.random() * .68, surge: .045 + Math.random() * .12, wobble: .025 + Math.random() * .035 })
-const racePosition = (progress: number, tuning: RacerTuning, winnerRank: number, winnerCount: number) => {
-  if (progress >= 1) return winnerRank >= 0 ? .985 - winnerRank * .018 : .84 - Math.random() * .035
-  const p = Math.max(0, progress)
+const racePosition = (progress: number, tuning: RacerTuning, finishRank: number, totalRacers: number) => {
+  const p = Math.max(0, Math.min(progress, 1))
   const surge = Math.exp(-Math.pow((p - tuning.surgeAt) / .105, 2)) * tuning.surge
   const wave = Math.sin(p * 10 + tuning.phase) * tuning.wobble * Math.sin(Math.PI * p)
   const pace = p * (.79 * tuning.pace)
-  const lateKick = winnerRank >= 0 ? Math.pow(p, 3.2) * (.12 + Math.max(0, winnerCount - winnerRank - 1) * .008) : 0
-  return Math.max(.015, Math.min(.94, .025 + pace + surge + wave + lateKick))
+  const midRace = Math.max(.015, Math.min(.94, .025 + pace + surge + wave))
+  // In the final quarter, every racer converges smoothly to the preselected finish order.
+  const finishPosition = .985 - (finishRank / Math.max(totalRacers, 1)) * .9
+  const sprint = Math.max(0, Math.min(1, (p - .72) / .28))
+  const easedSprint = sprint * sprint * (3 - 2 * sprint)
+  return midRace * (1 - easedSprint) + finishPosition * easedSprint
 }
 
 export default function App() {
@@ -125,10 +128,13 @@ export default function App() {
   const start = () => {
     if (available.length < 1 || running) return
     const selected = chooseWinners(available, effectiveWinnerCount)
-    const result: Result = { ...selected[0], mode, date: Date.now(), winners: selected }
+    // The finish order is fixed fairly at race start, but is hidden by the live simulation until the final sprint.
+    const finishOrder = [...selected, ...shuffled(available.filter(person => !selected.some(w => w.id === person.id)))]
+    const finishRankById = new Map(finishOrder.map((person, index) => [person.id, index]))
+    const result: Result = { ...selected[0], mode, date: Date.now(), winners: finishOrder.slice(0, effectiveWinnerCount) }
     const shuffledLineup = shuffled(available)
     raceTuning.current = Object.fromEntries(shuffledLineup.map(person => [person.id, makeRaceTuning()]))
-    setWinners(selected)
+    setWinners(finishOrder.slice(0, effectiveWinnerCount))
     setRacePositions(Object.fromEntries(shuffledLineup.map(person => [person.id, .015 + Math.random() * .018])))
     setLaneOrder(shuffledLineup)
     setProgress(0)
@@ -139,8 +145,7 @@ export default function App() {
     timer.current = window.setInterval(() => {
       const p = Math.min((Date.now() - started) / (duration * 1000), 1)
       setProgress(p)
-      const winnerRank = new Map(selected.map((person, index) => [person.id, index]))
-      setRacePositions(Object.fromEntries(shuffledLineup.map(person => [person.id, racePosition(p, raceTuning.current[person.id], winnerRank.get(person.id) ?? -1, selected.length)])))
+      setRacePositions(Object.fromEntries(shuffledLineup.map(person => [person.id, racePosition(p, raceTuning.current[person.id], finishRankById.get(person.id) ?? shuffledLineup.length, shuffledLineup.length)])))
       if (p >= 1) {
         if (timer.current) window.clearInterval(timer.current)
         setRunning(false)
