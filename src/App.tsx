@@ -5,7 +5,8 @@ import { chooseWinners, shuffled } from './lib/random'
 type Mode = 'duck' | 'horse' | 'ski' | 'christmas' | 'hero' | 'fantasy'
 type Person = { id: string; name: string }
 type Result = { id: string; name: string; mode: Mode; date: number; winners?: Person[] }
-const starter = ['Alex', 'Kha', 'David', 'Sarah', 'Michael', 'Emma']
+const starter = ['Alex', 'Rainee', 'David', 'Sarah', 'Michael', 'Emma']
+const previousStarter = ['Alex', 'Kha', 'David', 'Sarah', 'Michael', 'Emma']
 const makeId = () => Math.random().toString(36).slice(2, 10)
 const read = <T,>(key: string, fallback: T): T => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) as T : fallback } catch { return fallback } }
 const modes: { id: Mode; name: string; emoji: string; detail: string; color: string }[] = [
@@ -40,7 +41,12 @@ const racePosition = (progress: number, tuning: RacerTuning, finishRank: number,
 }
 
 export default function App() {
-  const [people, setPeople] = useState<Person[]>(() => read('rp-people', starter.map(name => ({ id: makeId(), name }))))
+  const [people, setPeople] = useState<Person[]>(() => {
+    const saved = read<Person[] | null>('rp-people', null)
+    if (!saved) return starter.map(name => ({ id: makeId(), name }))
+    const isOldDefault = saved.length === previousStarter.length && saved.every((person, index) => person.name === previousStarter[index])
+    return isOldDefault ? starter.map((name, index) => ({ ...saved[index], name })) : saved
+  })
   const [mode, setMode] = useState<Mode>(() => { const saved = read<Mode>('rp-mode', 'duck'); return modes.some(m => m.id === saved) ? saved : 'duck' })
   const [theme, setTheme] = useState<'light'|'dark'>(() => read('rp-theme', 'light'))
   const [results, setResults] = useState<Result[]>(() => read('rp-results', []))
