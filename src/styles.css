@@ -200,3 +200,8 @@
 .big-racer{z-index:5}
 @media(max-width:480px){.big-lane-name{width:72px;flex-basis:72px;padding:7px 4px;font-size:9px}.lane-name small{font-size:7px;padding:2px 4px}.race-track .finish-line{right:3%}}
 @media(prefers-reduced-motion:reduce){.race-track .finish-line,.big-finish-line{box-shadow:none}}
+
+.racer{overflow:visible}
+.racer-rank{position:absolute;left:50%;top:-15px;transform:translateX(-50%);padding:2px 5px;border-radius:999px;background:#334b36;color:#fff;font:900 8px/1 'DM Sans',sans-serif;letter-spacing:.1px;box-shadow:0 2px 5px rgba(0,0,0,.2);white-space:nowrap}
+.big-racer{overflow:visible}
+.big-racer .racer-rank{top:-17px;font-size:10px;padding:3px 6px}
