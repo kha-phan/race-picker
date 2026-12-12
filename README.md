@@ -4,8 +4,9 @@ A playful, lightweight team random picker. Add your participants, choose a race,
 
 ## Features
 
-- Duck Race and Horse Race game modes
-- Fair, cryptographically secure winner selection
+- Duck, Horse, and Ski race modes
+- Configurable winner count: pick one winner or a ranked group
+- Fair, cryptographically secure selection without replacement (no duplicate winners)
 - Presentation mode, sound toggle, light/dark themes
 - Participant editing, saved teams, and winner history
 - Local-first: no account, backend, or tracking required
