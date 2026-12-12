@@ -34,7 +34,7 @@ export default function App() {
   const [laneOrder, setLaneOrder] = useState<Person[]>([])
   const [progress, setProgress] = useState(0)
   const timer = useRef<number | undefined>(undefined)
-  const available = useMemo(() => excludeWinner && results[0] ? people.filter(p => p.name !== results[0].name) : people, [people, excludeWinner, results])
+  const available = useMemo(() => excludeWinner && results[0] ? people.filter(p => !(results[0].winners?.some(w => w.id === p.id) ?? results[0].id === p.id)) : people, [people, excludeWinner, results])
   const selectedMode = modes.find(m => m.id === mode)!
   const effectiveWinnerCount = Math.min(Math.max(1, winnerCount), available.length)
   useEffect(() => { localStorage.setItem('rp-people', JSON.stringify(people)) }, [people])
